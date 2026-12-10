@@ -32,9 +32,12 @@ ul { margin: 0 0 12px; padding-left: 20px; }
 main li { margin: 7px 0; }
 .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 10px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin: 8px 0 12px; }
-th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
 th { font-weight: 600; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-left: 10px; }
+td.nowrap, th.nowrap { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
 .row .date { flex: none; color: var(--muted); font-size: 0.9rem; }
@@ -47,7 +50,8 @@ footer { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line);
   nav ul ul { display: none; }
   .row { display: block; }
   .scroll table { font-size: 0.8rem; }
-  .scroll th, .scroll td { white-space: nowrap; padding: 4px 10px 4px 0; }
+  .scroll th, .scroll td { white-space: nowrap; padding: 4px 10px 4px 6px; }
+  .scroll th:first-child, .scroll td:first-child { position: sticky; left: 0; background: var(--bg); padding-left: 0; padding-right: 10px; }
 }
 
 /* Research figures */
@@ -111,7 +115,7 @@ footer { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line);
 
 .fig-svg {
   display: block;
-  width: 608px;
+  width: 100%;
   min-width: 608px;
   height: auto;
   color: var(--fg);
@@ -258,7 +262,31 @@ footer { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line);
   display: block;
   background: #ffffff;
   border: 1px solid var(--line);
-  padding: 10px;
+  padding: 6px;
+  transition: border-color 140ms ease;
+}
+
+.fig-plate-flush {
+  padding: 0;
+  background: #f9f7f6;
+}
+
+a.fig-plate:hover {
+  border-color: var(--link);
+}
+
+@media (prefers-color-scheme: dark) {
+  .fig-plate {
+    background: #f3f3f1;
+    border-color: #444444;
+    border-radius: 3px;
+  }
+  .fig-plate-flush {
+    background: #f3f1ee;
+  }
+  .fig-plate img {
+    filter: brightness(0.95);
+  }
 }
 
 .fig-plate img {
@@ -276,6 +304,13 @@ footer { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line);
 @media (max-width: 640px) {
   .fig-scroll-hint {
     display: inline;
+  }
+  .fig-plate-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fig-plate-scroll img {
+    min-width: 560px;
   }
 }
 

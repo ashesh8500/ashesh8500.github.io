@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research | Ashesh Kaji</title>
-<meta name="description" content="Research by Ashesh Kaji: spatial memory for embodied agents, agent-driven hardware design-space exploration, planning with learned world models.">
-<link rel="stylesheet" href="/docs.css?v=4">
+<meta name="description" content="Research by Ashesh Kaji: spatial memory for embodied agents, planning with learned world models, agent-driven hardware design-space exploration.">
+<link rel="stylesheet" href="/docs.css?v=5">
 </head>
 <body>
 <div class="page">
@@ -16,8 +16,8 @@
     <li><a href="/research.html" aria-current="page">Research</a>
       <ul>
         <li><a href="#spatial-memory">Spatial memory</a></li>
-        <li><a href="#waveflow">Waveflow agent interface</a></li>
         <li><a href="#world-model-planning">World-model planning</a></li>
+        <li><a href="#waveflow">Waveflow agent interface</a></li>
         <li><a href="#honors-thesis">Honors thesis</a></li>
       </ul>
     </li>
@@ -111,6 +111,245 @@
 <p>Video cannot be stored for hours, so the agent has to keep a compact memory of objects instead. Each new view is reduced to detected objects. A learned matcher decides, for each stored object, which new detection is the same object, or that none is. Matched observations update a bounded memory of objects and their spatial relations.</p>
 <p>So far, I have evaluated identity matching and memory depth on simulated HM3D rooms. The code is private to the lab.</p>
 
+<h2 id="world-model-planning">Planning with a frozen latent world model (Ray-GN)</h2>
+<p class="meta">In progress. Fall 2026 to present. <a href="/raygn/">Interactive presentation</a>.</p>
+<figure class="fig" id="fig-world-model-planning">
+  <div class="fig-frame">
+    <div class="fig-band">
+      <div class="fig-head">
+        <p class="fig-kicker">Goal</p>
+      </div>
+      <p class="fig-goal">Cut planning rollouts on a frozen world model from tens of thousands to a few hundred by matching the optimizer to the predictor's geometry.</p>
+    </div>
+
+    <div class="fig-band">
+      <div class="fig-head">
+        <p class="fig-kicker">Approach</p>
+        <span class="fig-scroll-hint" aria-hidden="true">scroll &#8594;</span>
+      </div>
+      <div class="fig-flow">
+        <svg class="fig-svg" viewBox="0 0 608 208" width="608" height="208" role="img" aria-labelledby="fig-wmp-title">
+          <title id="fig-wmp-title">World-model planning pipeline: an observation enters a frozen encoder for representation, then a latent dynamics predictor, a latent goal-distance objective, and the Ray-GN planner (batched finite differences plus a one-pass parallel ray sweep) that outputs an executed action feeding back to the next step; a clipping-zone probe sets the unclipped search domain.</title>
+          <defs>
+            <marker id="wmp-arrow-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="var(--fg)"/>
+            </marker>
+            <marker id="wmp-arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+
+          <rect class="fig-box" x="2" y="12" width="124" height="62"/>
+          <text class="fig-node-title" x="64" y="37">Frozen encoder</text>
+          <text class="fig-node-sub" x="64" y="57">representation</text>
+
+          <line class="fig-edge" x1="126" y1="43" x2="146" y2="43" marker-end="url(#wmp-arrow-fg)"/>
+
+          <rect class="fig-box" x="148" y="12" width="126" height="62"/>
+          <text class="fig-node-title" x="211" y="37">Predictor</text>
+          <text class="fig-node-sub" x="211" y="57">latent dynamics</text>
+
+          <line class="fig-edge" x1="274" y1="43" x2="294" y2="43" marker-end="url(#wmp-arrow-fg)"/>
+
+          <rect class="fig-box" x="296" y="12" width="122" height="62"/>
+          <text class="fig-node-title" x="357" y="37">Objective</text>
+          <text class="fig-node-sub" x="357" y="57">goal distance</text>
+
+          <line class="fig-edge" x1="418" y1="43" x2="438" y2="43" marker-end="url(#wmp-arrow-fg)"/>
+
+          <rect class="fig-box" x="440" y="12" width="166" height="62"/>
+          <text class="fig-node-title" x="523" y="37">Ray-GN planner</text>
+          <text class="fig-node-sub" x="523" y="57">FD + 1-pass ray sweep</text>
+
+          <path class="fig-edge-aux" d="M211,74 L211,106" marker-end="url(#wmp-arrow-muted)"/>
+          <rect class="fig-box-aux" x="166" y="108" width="266" height="52"/>
+          <text class="fig-node-title" x="299" y="131">Clipping-zone probe</text>
+          <text class="fig-node-sub" x="299" y="150">unclipped ball sets search domain</text>
+          <path class="fig-edge-aux" d="M432,134 L500,134 L500,76" marker-end="url(#wmp-arrow-muted)"/>
+
+          <path class="fig-edge" d="M556,74 L556,182 L64,182 L64,76" marker-end="url(#wmp-arrow-fg)"/>
+          <text class="fig-edge-label" x="310" y="201" text-anchor="middle">executed action &#8594; feedback &#8594; next observation</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="fig-band">
+      <div class="fig-head">
+        <p class="fig-kicker">Progress</p>
+        <div class="fig-legend" aria-hidden="true">
+          <span class="fig-legend-item"><span class="fig-mark fig-mark-done"></span>done</span>
+          <span class="fig-legend-item"><span class="fig-mark fig-mark-wip"></span>in progress</span>
+          <span class="fig-legend-item"><span class="fig-mark fig-mark-next"></span>next</span>
+        </div>
+      </div>
+      <ul class="fig-stages">
+        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>Clipping-zone and curvature diagnosis<span class="fig-sr"> (done)</span></span></li>
+        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>Ray-GN algorithm (zero backprop)<span class="fig-sr"> (done)</span></span></li>
+        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>Matched 20-setup baselines (300M and 1B)<span class="fig-sr"> (done)</span></span></li>
+        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>Multi-step H=5 cost-valley faithfulness probes<span class="fig-sr"> (done)</span></span></li>
+        <li><span class="fig-mark fig-mark-wip" aria-hidden="true"></span><span>Quantization (W8 / W4g64 GPTQ) with Ray-GN<span class="fig-sr"> (in progress)</span></span></li>
+        <li class="fig-next"><span class="fig-mark fig-mark-next" aria-hidden="true"></span><span>Large-scale predictors (2B to 8B) and manuscript<span class="fig-sr"> (next)</span></span></li>
+      </ul>
+    </div>
+  </div>
+  <figcaption>Modular pipeline for planning with a frozen latent world model (RoboJEPA), pairing an unclipped search domain with Ray-GN.</figcaption>
+</figure>
+
+<p>Standard sampling planners like CEM spend 15,000 to 56,000 predictor rollouts per episode on a frozen RoboJEPA world model. I wanted to understand why cheap local optimizers failed on the same frozen model. Two geometric facts explained it. First, the predictor clips each action axis at 10 cm while the robot executes up to 30 cm, creating a flat blind zone; restricting search to the unclipped 10 cm ball removes overshoot at zero compute cost. Second, steep extrinsic curvature in latent space shrinks standard 1x Gauss-Newton steps to millimeters, so on 300M Reach (n = 4, rho = 0.30 m) plain Gauss-Newton accepts 120 of 120 steps and still stalls 24.79 cm from the goal.</p>
+
+<p>Ray-GN fixes both without backpropagation. For single-step 3D actions, it estimates the Jacobian from 6 symmetric 2 cm central finite-difference probes in one batched forward pass (avoiding autodiff's 5.3x per-rollout latency cost on RTX 8000), solves a damped FP32 Gauss-Newton step inside the unclipped domain, and runs a one-pass parallel ray sweep over step multipliers from 0.25x to 16x. Across suites, 70 to 85% of accepted steps pick 4x or larger (only 3 to 9% pick 1x), cutting 300M Reach error (n = 4, rho = 0.30 m) from 24.79 cm to 0.38 cm. On matched 20-setup benchmarks inside the 10 cm ball, Ray-GN uses 258 to 302 rollouts per episode (186x to 218x fewer than 56k CEM), scoring 0.862 vs 0.883 on 300M Reach, 0.673 vs 0.651 on 300M ObjectReach, and 0.741 vs 0.809 mean (0.93 median for both, p = 0.72) on 1B ObjectReach.</p>
+
+<figure class="fig" id="fig-raygn-keynote">
+  <a class="fig-plate fig-plate-flush" href="/raygn/">
+    <img src="/assets/figures/raygn_keynote_preview.png" alt="Preview of the interactive Ray-GN presentation showing a 3D curved latent manifold, six parallel ray-sweep step lengths, and Plain GN vs Ray-GN reaching outcomes.">
+  </a>
+  <figcaption>Interactive slide deck covering manifold geometry, H = 1 Pareto results, 300M to 1B scaling, H = 5 cost-valley failure modes, and a Q&amp;A appendix. <a href="/raygn/">Open interactive presentation</a>.</figcaption>
+</figure>
+
+<h3>Matched baseline comparison and Pareto frontier (H = 1)</h3>
+<figure class="fig" id="fig-raygn-pareto">
+  <div class="fig-head"><span class="fig-scroll-hint" aria-hidden="true">scroll or tap figure to zoom &#8594;</span></div>
+  <div class="fig-plate-scroll">
+    <a class="fig-plate" href="/assets/figures/fig5_matched_pareto.png" target="_blank" rel="noopener">
+      <img src="/assets/figures/fig5_matched_pareto.png" alt="Matched 20-setup Pareto frontiers (rho=0.1 m ball, fp16) on 300M Reach and 300M ObjectReach comparing Ray-GN, Plain GN, Smoothed GN, Smooth+Patch, CMA-ES, MPPI, CEM-32, Adam, and 56k CEM.">
+    </a>
+  </div>
+  <figcaption>Matched 20-setup Pareto frontiers under identical environment settings and search domain (rho = 0.1 m L2 ball, FP16, seeds 375 to 991). On 300M Reach (left), Ray-GN reaches 0.862 in 302 rollouts (186x fewer than 56k CEM at 0.883). On 300M ObjectReach (right), Ray-GN (0.673 in 265 rollouts) leads all uniform-L1 planners, beating CEM-32, CMA-ES, and 56k CEM at 6 to 213x fewer rollouts; as an objective-modification reference, a separate Smoothed GN baseline with change-weighted patch scoring reaches 0.784 in 1,855 rollouts. Click figure for full size.</figcaption>
+</figure>
+
+<div class="fig-head"><span class="fig-scroll-hint" aria-hidden="true">scroll table &#8594;</span></div>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th>Planner</th>
+      <th class="nowrap">Family</th>
+      <th class="num nowrap">300M<br>Reach</th>
+      <th class="num nowrap">300M<br>ObjReach</th>
+      <th class="num nowrap">1B<br>ObjReach</th>
+      <th class="num nowrap">Fwd/ep</th>
+      <th class="nowrap">Backprop</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Ray-GN</strong></td>
+      <td class="nowrap">Gauss-Newton</td>
+      <td class="num">0.862</td>
+      <td class="num"><strong>0.673</strong></td>
+      <td class="num">0.741</td>
+      <td class="num nowrap"><strong>258-302</strong></td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Plain GN (1x ablation)</td>
+      <td class="nowrap">Gauss-Newton</td>
+      <td class="num">0.613</td>
+      <td class="num">0.456</td>
+      <td class="num">-</td>
+      <td class="num nowrap">398-490</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Smoothed GN (M&nbsp;=&nbsp;16, uniform)</td>
+      <td class="nowrap">Gauss-Newton</td>
+      <td class="num">-</td>
+      <td class="num">0.573</td>
+      <td class="num">-</td>
+      <td class="num">1,055</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Smoothed GN + patch weighting&#8224;</td>
+      <td class="nowrap">Gauss-Newton</td>
+      <td class="num">-</td>
+      <td class="num">0.784</td>
+      <td class="num">-</td>
+      <td class="num">1,855</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>CMA-ES (32&nbsp;&times;&nbsp;10)</td>
+      <td class="nowrap">Sampling</td>
+      <td class="num">-</td>
+      <td class="num">0.654</td>
+      <td class="num">-</td>
+      <td class="num">1,600</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>MPPI (32&nbsp;&times;&nbsp;10)</td>
+      <td class="nowrap">Sampling</td>
+      <td class="num"><strong>0.889</strong></td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+      <td class="num">1,600</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>CEM-32 (32&nbsp;&times;&nbsp;55)</td>
+      <td class="nowrap">Sampling</td>
+      <td class="num">-</td>
+      <td class="num">0.583</td>
+      <td class="num">0.715</td>
+      <td class="num">1,760</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Adam (gradient shooting, K&nbsp;=&nbsp;8)</td>
+      <td class="nowrap">Gradient</td>
+      <td class="num">0.876</td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+      <td class="num">2,440*</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>CEM (1024&nbsp;&times;&nbsp;55, 0.1&nbsp;m ball)</td>
+      <td class="nowrap">Sampling</td>
+      <td class="num">0.883</td>
+      <td class="num">0.651</td>
+      <td class="num"><strong>0.809</strong></td>
+      <td class="num">56,320</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="tbl-note">All entries are complete 20-setup means under identical paper task settings inside the unclipped rho = 0.1 m L2 ball (FP16, seeds 375 to 991; 56k CEM is re-run inside rho = 0.1 m rather than RoboJEPA's default 0.3 m domain). Bold marks the best uniform-L1 result per column. &#8224;Separate comparison baseline that modifies the planning cost using start-vs-goal patch weights instead of uniform L1 distance. *Equivalent forwards count 1 backward pass as 2 forward passes. On 1B ObjectReach, Ray-GN (0.741, 258 rollouts) and 56k CEM (0.809) tie on median (0.93 for both; Ray-GN wins 11 of 20, paired Wilcoxon p = 0.72), with the mean gap driven by 3 outlier setups where local search falls into a bad basin.</p>
+
+<h3>Mechanism and systems profile</h3>
+<figure class="fig" id="fig-raygn-mechanism">
+  <a class="fig-plate" href="/assets/figures/fig4_raygn_mechanism.png" target="_blank" rel="noopener">
+    <img src="/assets/figures/fig4_raygn_mechanism.png" alt="Left: schematic of the parallel ray sweep jumping across curved latent geometry to 16x. Right: measured accepted Ray-GN multipliers across 5 suites showing 70.1% to 84.7% of accepted steps pick 4x or larger.">
+  </a>
+  <figcaption>Parallel ray sweep across latent curvature (left) and measured accepted step multipliers across five benchmarks (right): 70.1% to 84.7% of accepted steps select 4x or larger, while standard 1x accounts for only 3.4% to 8.8%. Click figure for full size.</figcaption>
+</figure>
+
+<figure class="fig" id="fig-raygn-systems">
+  <a class="fig-plate" href="/assets/figures/fig5b_systems.png" target="_blank" rel="noopener">
+    <img src="/assets/figures/fig5b_systems.png" alt="Left: in-loop episode wall-clock breakdown on 300M Reach showing 41 s for Ray-GN L1 vs 557 s for 8.7k CEM-Heavy. Right: peak GPU memory at 6.1 GB for Ray-GN L1 vs 7.4 GB for backprop Adam and 10.6 GB for CEM.">
+  </a>
+  <figcaption>In-loop episode wall-clock attribution and peak VRAM on 300M Reach (uncompiled RTX 8000, n = 4, rho = 0.30 m): Ray-GN L1 takes 41 s total (22.2 s planning) vs 557 s (527 s planning) for 8.7k-rollout CEM-Heavy, and uses 6.1 GB peak VRAM vs 7.4 GB for backprop Adam (K = 4) and 10.6 GB for CEM (42% lower via small rollout batches and no backprop). Environment plus ViT-G encoding accounts for 45% of episode time. Click figure for full size.</figcaption>
+</figure>
+
+<h3>Cost-surface faithfulness on multi-step tasks (H = 5)</h3>
+<figure class="fig" id="fig-raygn-faithfulness">
+  <div class="fig-head"><span class="fig-scroll-hint" aria-hidden="true">scroll or tap figure to zoom &#8594;</span></div>
+  <div class="fig-plate-scroll">
+    <a class="fig-plate" href="/assets/figures/fig6_cost_valley_faithfulness.png" target="_blank" rel="noopener">
+      <img src="/assets/figures/fig6_cost_valley_faithfulness.png" alt="Left: illustrative schematic of the inverted 1B latent cost surface where sharp local Gauss-Newton gets trapped in a false straight-line collision valley while noisy CEM spills into the detour. Right: H=5 ObstacleReach final reward showing 300M faithful View 0 valley vs 1B inverted valley.">
+    </a>
+  </div>
+  <figcaption>Left: illustrative schematic of the inverted 1B ObstacleReach (H = 5) cost landscape, where the straight collision path is scored below the detour. Right: closed-loop H = 5 ObstacleReach reward. Under uniform L1 cost (n = 2 StandMixer setups), sharper local refinement on 300M View 0 beats dual-camera CEM-128 (0.519 for 15D Ray-GN and 0.585 for CEM to GN vs 0.493). On 1B (n = 2), where offline probes show the uniform cost inverting, sharper Ray-GN drops below noisy CEM-128 (0.306 vs 0.430). For reference, a separate Smoothed GN comparison baseline with change-weighted patch scoring (n = 50 ObstacleReach setups, 6,678 rollouts/ep) reaches 0.605. Click figure for full size.</figcaption>
+</figure>
+
+<p>On five-step ObstacleReach, the planner optimizes a 15-dimensional trajectory (5 steps of 3D gripper moves). Here the ceiling shifts from optimizer efficiency to world-model faithfulness, the question of whether the deepest latent cost valley actually corresponds to a valid physical path (Gonz&aacute;lez Laiz and Schneider, 2026). On 300M, the wrist camera drifts toward unrelated goals over multi-step rollouts, while the fixed side camera (View 0) ranks the detour below collision; coarse CEM followed by local GN on View 0 reaches 0.585 against 0.493 for dual-camera CEM-128. On 1B, offline probes and closed-loop runs show the uniform-cost landscape inverting, trapping sharp local solvers in the straight collision valley while noisy sampling spills into the detour. As an objective-level contrast, a separate Smoothed GN comparison baseline that re-weights image patches by start-to-goal change reaches 0.605 closed-loop reward across 50 ObstacleReach setups.</p>
+
+<p>Boundaries and next steps: uniform-cost H = 5 ObstacleReach runs are small-n (n = 2; patch-weighted H = 5 runs cover n = 50), and ObjectPush remains near zero under frozen dynamics (0.00 with uniform L1 on n = 2; 0.08 to 0.11 even with patch-weighted Smoothed GN on n = 40) because the frozen predictor does not model non-prehensile contact dynamics reliably. On the compression side, I diagnosed a static quantization shift that breaks naive 4-bit RTN planning and showed W4g64 GPTQ cuts it 50 to 65x offline; running quantized predictors inside Ray-GN and extending the matched study to 2B through 8B predictors are next.</p>
+
+<p class="tbl-note">Figure style adapted from Chen Liu&#8217;s <cite>figures4papers</cite> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</p>
+
 <h2 id="waveflow">Agent interface for hardware design-space exploration</h2>
 <p class="meta">In progress. NYU WIRELESS, with Prof. Sundeep Rangan. September 2026 to present. Platform repository: <a href="https://github.com/sdrangan/waveflow">sdrangan/waveflow</a>.</p>
 <figure class="fig" id="fig-waveflow">
@@ -195,202 +434,6 @@
 </figure>
 <p>Waveflow is the lab's hardware design platform, where one Python description of a block drives simulation, high-level synthesis, and firmware. I built an agent interface that exposes a small set of tools over MCP and a command line: parameter discovery, Python simulation, resource prediction, synthesis, and RTL simulation. Results are stored by content, so a run can be replayed without the vendor toolchain.</p>
 <p>Right now, the interface runs Python simulation on two blocks, a FIR filter and a memory copy, and replays recorded synthesis results for the FIR filter.</p>
-
-<h2 id="world-model-planning">Planning with a frozen latent world model (Ray-GN)</h2>
-<p class="meta">In progress. Independent research. Fall 2026 to present.</p>
-<figure class="fig" id="fig-world-model-planning">
-  <div class="fig-frame">
-    <div class="fig-band">
-      <div class="fig-head">
-        <p class="fig-kicker">Goal</p>
-      </div>
-      <p class="fig-goal">Make planning with a frozen learned world model orders of magnitude cheaper without losing control accuracy, by matching the planner to the predictor's geometry.</p>
-    </div>
-
-    <div class="fig-band">
-      <div class="fig-head">
-        <p class="fig-kicker">Approach</p>
-        <span class="fig-scroll-hint" aria-hidden="true">scroll &#8594;</span>
-      </div>
-      <div class="fig-flow">
-        <svg class="fig-svg" viewBox="0 0 608 208" width="608" height="208" role="img" aria-labelledby="fig-wmp-title">
-          <title id="fig-wmp-title">World-model planning pipeline: an observation enters a frozen encoder for representation, then a latent dynamics predictor, a latent goal-distance objective, and the Ray-GN planner (batched finite differences plus a one-pass parallel ray sweep) that outputs an executed action feeding back to the next step; a clipping-zone probe sets the unclipped search domain.</title>
-          <defs>
-            <marker id="wmp-arrow-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M0,1 L7,4 L0,7 Z" fill="var(--fg)"/>
-            </marker>
-            <marker id="wmp-arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M0,1 L7,4 L0,7 Z" fill="var(--muted)"/>
-            </marker>
-          </defs>
-
-          <rect class="fig-box" x="2" y="12" width="124" height="62"/>
-          <text class="fig-node-title" x="64" y="37">Frozen encoder</text>
-          <text class="fig-node-sub" x="64" y="57">representation</text>
-
-          <line class="fig-edge" x1="126" y1="43" x2="146" y2="43" marker-end="url(#wmp-arrow-fg)"/>
-
-          <rect class="fig-box" x="148" y="12" width="126" height="62"/>
-          <text class="fig-node-title" x="211" y="37">Predictor</text>
-          <text class="fig-node-sub" x="211" y="57">latent dynamics</text>
-
-          <line class="fig-edge" x1="274" y1="43" x2="294" y2="43" marker-end="url(#wmp-arrow-fg)"/>
-
-          <rect class="fig-box" x="296" y="12" width="122" height="62"/>
-          <text class="fig-node-title" x="357" y="37">Objective</text>
-          <text class="fig-node-sub" x="357" y="57">goal distance</text>
-
-          <line class="fig-edge" x1="418" y1="43" x2="438" y2="43" marker-end="url(#wmp-arrow-fg)"/>
-
-          <rect class="fig-box" x="440" y="12" width="166" height="62"/>
-          <text class="fig-node-title" x="523" y="37">Ray-GN planner</text>
-          <text class="fig-node-sub" x="523" y="57">FD + 1-pass ray sweep</text>
-
-          <path class="fig-edge-aux" d="M211,74 L211,106" marker-end="url(#wmp-arrow-muted)"/>
-          <rect class="fig-box-aux" x="166" y="108" width="266" height="52"/>
-          <text class="fig-node-title" x="299" y="131">Clipping-zone probe</text>
-          <text class="fig-node-sub" x="299" y="150">unclipped ball sets search domain</text>
-          <path class="fig-edge-aux" d="M432,134 L500,134 L500,76" marker-end="url(#wmp-arrow-muted)"/>
-
-          <path class="fig-edge" d="M556,74 L556,182 L64,182 L64,76" marker-end="url(#wmp-arrow-fg)"/>
-          <text class="fig-edge-label" x="310" y="201" text-anchor="middle">executed action &#8594; feedback &#8594; next observation</text>
-        </svg>
-      </div>
-    </div>
-
-    <div class="fig-band">
-      <div class="fig-head">
-        <p class="fig-kicker">Progress</p>
-        <div class="fig-legend" aria-hidden="true">
-          <span class="fig-legend-item"><span class="fig-mark fig-mark-done"></span>done</span>
-          <span class="fig-legend-item"><span class="fig-mark fig-mark-wip"></span>in progress</span>
-          <span class="fig-legend-item"><span class="fig-mark fig-mark-next"></span>next</span>
-        </div>
-      </div>
-      <ul class="fig-stages">
-        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>Clipping-zone and curvature diagnosis<span class="fig-sr"> (done)</span></span></li>
-        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>Ray-GN algorithm (zero backprop)<span class="fig-sr"> (done)</span></span></li>
-        <li><span class="fig-mark fig-mark-done" aria-hidden="true"></span><span>300M and 1B Reach / ObjectReach benchmarks<span class="fig-sr"> (done)</span></span></li>
-        <li><span class="fig-mark fig-mark-wip" aria-hidden="true"></span><span>Quantization (W8 / W4g64 GPTQ) with Ray-GN<span class="fig-sr"> (in progress)</span></span></li>
-        <li><span class="fig-mark fig-mark-wip" aria-hidden="true"></span><span>Multi-step H=5 tasks<span class="fig-sr"> (in progress)</span></span></li>
-      </ul>
-    </div>
-  </div>
-  <figcaption>Modular pipeline for planning with a frozen latent world model (RoboJEPA), pairing an unclipped search domain with Ray-GN.</figcaption>
-</figure>
-
-<p>Standard sampling planners like CEM spend 15,000 to 56,000 predictor rollouts per episode on a frozen RoboJEPA world model. I wanted to know why cheap local planners failed on the same frozen model. Two geometric facts explained it. First, the predictor clips each action axis at 10 cm while the robot can execute up to 30 cm, creating an unmodeled blind zone; restricting search to the unclipped 10 cm ball removes overshoot at zero compute cost. Second, steep extrinsic curvature in latent space shrinks standard 1x Gauss-Newton steps to millimeters, so plain Gauss-Newton accepts 120 of 120 steps and still stalls 24.79 cm from the goal.</p>
-
-<p>Ray-GN fixes both without backpropagation. At each step it estimates the Jacobian from 6 symmetric 2 cm central finite-difference probes in one batched forward pass (avoiding autodiff's 5.3x per-forward overhead), solves a damped FP32 Gauss-Newton step inside the unclipped domain, and runs a one-pass parallel ray sweep over step multipliers from 0.25x to 16x. Across suites, 70 to 85% of accepted steps choose 4x or larger (only 3 to 9% choose 1x), cutting Reach error from 24.79 cm to 0.38 cm.</p>
-
-<h3>Pareto frontier and ObjectReach benchmarks</h3>
-<figure class="fig" id="fig-raygn-pareto">
-  <a class="fig-plate" href="/assets/figures/fig5_standalone_gains.png" target="_blank" rel="noopener">
-    <img src="/assets/figures/fig5_standalone_gains.png" alt="300M Reach Pareto frontier (same GPU, n=4) showing Ray-GN L1 and L2 at 22 to 24 seconds and 0.987 to 0.988 final reward against CEM-Heavy at 527 seconds, alongside 20-setup ObjectReach grouped bars for 300M and 1B predictors.">
-  </a>
-  <figcaption>Left: 300M Reach Pareto frontier on the same uncompiled RTX 8000 (FP16, n=4). Ray-GN L1/L2 reach 0.987/0.988 final reward (0.38/0.33 cm) in 22 to 24 s and 278 to 308 rollouts, compared to 527 s and 8,704 rollouts for CEM-Heavy (24x faster, 31x fewer rollouts). Right: 20-setup ObjectReach across 300M and 1B predictors, where Ray-GN reaches the highest 1B reward (0.741, 0 drops, p = 0.028) in 258 rollouts (58 to 218x fewer than CEM). Click figure for full size.</figcaption>
-</figure>
-
-<div class="scroll">
-<table>
-  <thead>
-    <tr>
-      <th>Planner</th>
-      <th>Task &amp; scale</th>
-      <th class="num">Rollouts / ep</th>
-      <th class="num">Bwd</th>
-      <th class="num">Plan time (s)</th>
-      <th class="num">Final reward / dist</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Plain GN (1x ablation)</td>
-      <td>Reach 300M (n=4)</td>
-      <td class="num">215</td>
-      <td class="num">0</td>
-      <td class="num">22.8</td>
-      <td class="num">0.146 / 24.79 cm</td>
-    </tr>
-    <tr>
-      <td>CEM-128</td>
-      <td>Reach 300M (n=4)</td>
-      <td class="num">640</td>
-      <td class="num">0</td>
-      <td class="num">39.2</td>
-      <td class="num">0.890</td>
-    </tr>
-    <tr>
-      <td>L-BFGS (K=4)</td>
-      <td>Reach 300M (n=4)</td>
-      <td class="num"></td>
-      <td class="num"></td>
-      <td class="num">76.6</td>
-      <td class="num">0.723</td>
-    </tr>
-    <tr>
-      <td>Adam (K=4)</td>
-      <td>Reach 300M (n=4)</td>
-      <td class="num">740*</td>
-      <td class="num">240</td>
-      <td class="num">84.4</td>
-      <td class="num">0.958 / 1.23 cm</td>
-    </tr>
-    <tr>
-      <td>CEM-Heavy</td>
-      <td>Reach 300M (n=4)</td>
-      <td class="num">8,704</td>
-      <td class="num">0</td>
-      <td class="num">526.8</td>
-      <td class="num">0.980 / 0.58 cm</td>
-    </tr>
-    <tr>
-      <td><strong>Ray-GN (L1 / L2)</strong></td>
-      <td>Reach 300M (n=4)</td>
-      <td class="num"><strong>278 / 308</strong></td>
-      <td class="num"><strong>0</strong></td>
-      <td class="num"><strong>22.2 / 23.9</strong></td>
-      <td class="num"><strong>0.987 / 0.988 (0.38 / 0.33 cm)</strong></td>
-    </tr>
-    <tr>
-      <td>CEM Off. / CEM-3 (10 cm)</td>
-      <td>ObjectReach 1B (n=20)</td>
-      <td class="num">56,320 / 15,360</td>
-      <td class="num">0</td>
-      <td class="num"></td>
-      <td class="num">0.396 / 0.677</td>
-    </tr>
-    <tr>
-      <td><strong>Ray-GN (L1, 10 cm)</strong></td>
-      <td>ObjectReach 1B (n=20)</td>
-      <td class="num"><strong>258</strong></td>
-      <td class="num"><strong>0</strong></td>
-      <td class="num"><strong>41.3</strong></td>
-      <td class="num"><strong>0.741 (med 0.935, 0 drops)</strong></td>
-    </tr>
-  </tbody>
-</table>
-</div>
-<p class="tbl-note">*Equivalent forwards (rollouts + 2x backward passes). Reach n=4 timings are same-GPU uncompiled RTX 8000 FP16. ObjectReach CEM baselines are from the shared evaluation suite on separate hardware.</p>
-
-<h3>Mechanism and systems profile</h3>
-<figure class="fig" id="fig-raygn-mechanism">
-  <a class="fig-plate" href="/assets/figures/fig4_raygn_mechanism.png" target="_blank" rel="noopener">
-    <img src="/assets/figures/fig4_raygn_mechanism.png" alt="Left: schematic of the parallel ray sweep jumping across curved latent geometry to 16x. Right: measured accepted Ray-GN multipliers across 5 suites showing 70.1% to 84.7% of accepted steps pick 4x or larger.">
-  </a>
-  <figcaption>Parallel ray sweep across latent curvature (left) and measured accepted step multipliers across five benchmarks (right): 70.1% to 84.7% of accepted steps select 4x or larger, while standard 1x accounts for only 3.4% to 8.8%. Click figure for full size.</figcaption>
-</figure>
-
-<figure class="fig" id="fig-raygn-systems">
-  <a class="fig-plate" href="/assets/figures/fig5b_systems.png" target="_blank" rel="noopener">
-    <img src="/assets/figures/fig5b_systems.png" alt="Left: in-loop episode wall-clock breakdown on 300M Reach showing 41 s for Ray-GN L1 vs 557 s for CEM-Heavy. Right: peak GPU memory dropping 42% from 10.6 GB to 6.1 GB with zero backpropagation.">
-  </a>
-  <figcaption>In-loop episode wall-clock attribution and peak VRAM on 300M Reach (RTX 8000): 41 s total vs 557 s for CEM-Heavy, and 42% lower peak VRAM (6.1 GB vs 10.6 GB). Environment plus ViT-G encoding now accounts for 45% of episode time. Click figure for full size.</figcaption>
-</figure>
-
-<p>Boundaries and next steps: on 20-setup Reach, Ray-GN scores 0.918 (300M) and 0.901 (1B) because of one shared saddle seed (seed 442; excluding it gives 0.966 and 0.949). Multi-step H=5 ObstacleReach results so far are small-n (n=2). On the compression side, I diagnosed a static quantization shift that breaks naive 4-bit RTN planning and showed W4g64 GPTQ reduces it 50 to 65x offline; joint runs of quantized predictors inside Ray-GN are next.</p>
-
-<p class="tbl-note">Figure style adapted from Chen Liu’s <cite>figures4papers</cite> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</p>
 
 <h2 id="honors-thesis">Nicotine endorsement, impulsivity and brain structure in early adolescence</h2>
 <p class="meta">Complete. Honors thesis, UC San Diego, Department of Cognitive Science, 2025. Advisors: Mary Boyle and Rob Loughnan. <a href="https://cogsci.ucsd.edu/_files/undergraduates/past-honors-theses/2024-2025/Thesis_Kaji,%20Ashesh.pdf">Thesis (PDF)</a>.</p>
